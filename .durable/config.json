@@ -1,0 +1,13 @@
+{
+  "autosave": "remind",
+  "current_mission": "Not yet defined",
+  "last_checkpoint": ".durable\\checkpoints\\checkpoint_2026-05-14_194444.md",
+  "artifacts": [
+    {
+      "path": "tools/durable_checkpoint.py",
+      "purpose": "CLI principal para gerenciamento de checkpoints",
+      "timestamp": "2026-05-14 19:44"
+    }
+  ],
+  "current_phase": "Setup da Skill"
+}

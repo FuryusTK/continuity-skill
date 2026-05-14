@@ -1,0 +1,4 @@
+# Artifacts Log
+
+List of all important files and their purpose.
+- `tools/durable_checkpoint.py` - CLI principal para gerenciamento de checkpoints (2026-05-14 19:44)
