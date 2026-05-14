@@ -2,7 +2,7 @@
 
 **Skill Name:** `adk-durable-continuity`
 
-This skill equips your coding agent (in Antigravity, Cursor, Claude Code, VS Code + Continue.dev, etc.) with best practices for **long-running, durable agents** using checkpoints and persistent memory.
+Uma skill de **memória durável** para agentes de IA que precisam trabalhar em projetos complexos e multi-sessão. Permite que o agente "durma" e "acorde" exatamente de onde parou, preservando raciocínio, decisões, artefatos e contexto entre sessões.
 
 ## The Problem It Solves
 
@@ -17,76 +17,122 @@ This skill creates **"durable memory"** through systematic checkpointing, allowi
 
 > "Every important thought, decision, or artifact must be durably written to disk before proceeding."
 
+---
+
 ## Installation
 
-### Via skills (recommended)
+### OpenCode (auto-discovery)
+
+A skill é descoberta automaticamente pelo OpenCode quando colocada em um dos diretórios abaixo.
+
+**Global** (disponível em todos os projetos):
 ```bash
-npx skills add YOUR_USERNAME/adk-durable-continuity
-```
-(or fork this repo and publish)
-
-### Manual (for Antigravity / Cursor / etc.)
-1. Copy the contents of `rules/` or the main instruction file into your IDE's rules/custom instructions.
-2. Or place `DURABLE_CHECKPOINT_RULES.md` in `.cursor/rules/`, `.claude/` or equivalent.
-
-## Core Commands (Slash Commands)
-
-Your agent should recognize and proactively use these:
-
-### `/checkpoint [message]`
-- Saves complete current state to `.durable/checkpoints/`
-- Updates `.durable/LATEST_CHECKPOINT.md`
-- Includes summary of progress, decisions, artifacts, blockers, next steps.
-- **Always call this before long operations or end of session.**
-
-### `/resume`
-- Reads the latest checkpoint and provides a concise briefing.
-- Agent must start every new session with this.
-
-### `/log-lesson "title" "content"`
-- Appends permanent lessons learned to `.durable/lessons.md`
-
-### `/log-decision "title"`
-- Logs a critical reasoning step with full context.
-
-### `/status`
-- Prints current project status from latest checkpoint.
-
-### `/autosave on|off|remind`
-- Configures automatic checkpointing behavior.
-
-## Project Structure Created
-
-```
-.durable/
-├── LATEST_CHECKPOINT.md          # Symlink-like latest state (always updated)
-├── checkpoints/
-│   ├── checkpoint_2026-05-15_143022.md
-│   └── ...
-├── memory.md                     # Long-term project knowledge, facts, user preferences
-├── lessons.md                    # What we've learned (meta-cognition)
-├── artifacts.log                 # List of all generated files with purpose
-├── decisions.log                 # Important decisions and their rationale
-└── config.json                   # Autosave settings, current phase, etc.
+# Já instalado via este repositório
+~/.config/opencode/skills/adk-durable-continuity/SKILL.md
 ```
 
-## How to Use This Skill
+**Local** (apenas no projeto atual):
+```bash
+git clone https://github.com/FuryusTK/continuity-skill.git
+mkdir -p .opencode/skills/
+cp -r continuity-skill .opencode/skills/adk-durable-continuity
+```
 
-When you (or your agent) start a new complex agent project:
+O OpenCode varre estas pastas automaticamente e carrega a skill quando o contexto do projeto corresponder à descrição:
 
-1. Ask the coding agent: **"Initialize durable continuity for this project using the adk-durable-continuity skill"**
+| Path | Scope |
+|------|-------|
+| `.opencode/skills/<name>/SKILL.md` | Project |
+| `~/.config/opencode/skills/<name>/SKILL.md` | Global |
+| `.claude/skills/<name>/SKILL.md` | Claude-compatible |
 
-2. The agent will create the `.durable/` structure and an initial checkpoint.
+### Antigravity / Cursor / VS Code
 
-3. For any complex task: "Implement feature X with durable checkpointing enabled."
+1. Copie o conteúdo de `DURABLE_CHECKPOINT_RULES.md` para as custom instructions do agente
+2. Ou coloque o arquivo em `.cursor/rules/`, `.claude/` ou equivalente
 
-The agent will automatically:
-- Checkpoint before major changes
-- Maintain the memory files
-- Provide excellent resume briefings on new sessions
+### CLI direta (qualquer plataforma)
+```bash
+python tools/durable_checkpoint.py init
+python tools/durable_checkpoint.py checkpoint "Mensagem" --phase "Fase"
+python tools/durable_checkpoint.py resume
+```
 
 ---
 
-This skill is inspired by ADK best practices, LangGraph checkpointers, and successful long-running agent projects (like the CCGS Technica Edition).
+## Usage
 
-**Created for Google Antigravity + ADK users.**
+### OpenCode
+
+Use o trigger `/continue` para interagir com a skill:
+
+| Comando | Descrição |
+|---------|-----------|
+| `/continue init` | Inicializa `.durable/` no projeto |
+| `/continue resume` | Briefing completo do último checkpoint |
+| `/continue checkpoint "msg"` | Salva estado atual |
+| `/continue status` | Status do projeto |
+| `/continue decision "titulo" "motivo"` | Registra decisão |
+| `/continue artifact "path" "propósito"` | Registra artefato |
+| `/continue lesson "titulo" "conteudo"` | Registra lição |
+
+### Antigravity / Cursor / Claude Code
+
+Os comandos originais também funcionam:
+
+| Comando | Descrição |
+|---------|-----------|
+| `/checkpoint [message]` | Salva estado completo em `.durable/checkpoints/` |
+| `/resume` | Lê o último checkpoint e apresenta briefing |
+| `/log-lesson "title" "content"` | Adiciona lição a `.durable/lessons.md` |
+| `/log-decision "title"` | Registra decisão crítica |
+| `/status` | Status atual do projeto |
+
+### CLI direta (Python)
+
+```bash
+python tools/durable_checkpoint.py init
+python tools/durable_checkpoint.py checkpoint "message" --phase "name"
+python tools/durable_checkpoint.py resume
+python tools/durable_checkpoint.py lesson "title" "content"
+python tools/durable_checkpoint.py decision "title" "content"
+python tools/durable_checkpoint.py artifact "path/file.py" "purpose"
+python tools/durable_checkpoint.py status
+```
+
+---
+
+## Project Structure
+
+```
+.durable/
+├── LATEST_CHECKPOINT.md          # Último estado (sempre atualizado)
+├── checkpoints/                  # Checkpoints imutáveis com timestamp
+├── memory.md                     # Conhecimento permanente do projeto
+├── lessons.md                    # Lições aprendidas (meta-cognição)
+├── decisions.log                 # Decisões importantes e rationale
+├── artifacts.log                 # Arquivos criados e seu propósito
+├── current-phase.txt             # Fase atual do projeto
+└── config.json                   # Configurações (autosave, missão, etc.)
+```
+
+---
+
+## Auto-Trigger Protocol
+
+**O agente faz checkpoint automaticamente** nestas situações (sem o usuário pedir):
+
+| Situação | Ação |
+|----------|------|
+| Início de sessão | `/continue resume` (obrigatório) |
+| Antes de criar/editar arquivo (>10 trocas sem checkpoint) | Auto-checkpoint |
+| A cada ~10 interações | Auto-checkpoint |
+| Antes de comando destrutivo (`rm -rf`, `git reset --hard`) | Auto-checkpoint |
+| Contexto >70% | Condensar em memory.md + checkpoint |
+| Fim de sessão | Checkpoint final |
+
+---
+
+This skill is inspired by ADK best practices, LangGraph checkpointers, and successful long-running agent projects.
+
+**Criado para OpenCode, Antigravity, Cursor, Claude Code e qualquer agente que precise de memória durável.**
